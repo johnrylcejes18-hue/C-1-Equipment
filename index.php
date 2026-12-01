@@ -25,88 +25,75 @@ $stmt->execute($params);
 $items = $stmt->fetchAll();
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Equipment List</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 24px; background: #f4f6f9; color: #222; }
-        .container { max-width: 1050px; margin: auto; background: #fff; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
-        .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
-        .btn { display: inline-block; padding: 8px 14px; background: #0d6efd; color: #fff; text-decoration: none; border-radius: 5px; border: none; cursor: pointer; font-size: 14px; }
-        .btn-view { background: #198754; padding: 5px 10px; font-size: 13px; }
-        .btn-edit { background: #ffc107; color: #111; padding: 5px 10px; font-size: 13px; }
-        .btn-del { background: #dc3545; padding: 5px 10px; font-size: 13px; }
-        .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
-        input[type="text"], select { padding: 8px 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { padding: 10px 12px; border-bottom: 1px solid #e5e7eb; text-align: left; font-size: 14px; }
-        th { background: #f8fafc; font-weight: bold; }
-        .badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
-        .Operational { background: #d1e7dd; color: #0f5132; }
-        .Needs\ Repair { background: #f8d7da; color: #842029; }
-        .In\ Maintenance { background: #fff3cd; color: #664d03; }
-        .Retired { background: #e2e3e5; color: #41464b; }
-        .actions a { margin-right: 4px; }
-    </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Bench Equipment Log</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#111418;color:#d8dee9;font-family:Consolas,Monaco,monospace;font-size:13px}
+.wrap{max-width:1060px;margin:auto;background:#181c22;border:1px solid #2e3640;padding:16px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid #2e3640;padding-bottom:12px;margin-bottom:14px}
+h1{margin:0;font-size:18px;letter-spacing:.5px;color:#f3f4f6}
+.sub{color:#8b949e;font-size:12px;margin-top:3px}
+.btn{display:inline-block;padding:7px 11px;background:#22272e;color:#e6edf3;border:1px solid #444c56;text-decoration:none;cursor:pointer;font-family:inherit;font-size:12px}
+.btn:hover{background:#2d333b}
+.btn-add{background:#1f4e2b;border-color:#2ea043;color:#aff5b4}
+.btn-del{background:#4a1c20;border-color:#da3633;color:#ffa198;padding:4px 8px;font-size:11px}
+.btn-sm{padding:4px 8px;font-size:11px}
+.flt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+input,select,textarea{background:#0d1117;color:#e6edf3;border:1px solid #30363d;padding:7px 9px;font-family:inherit;font-size:12px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 9px;border:1px solid #262c36;text-align:left;vertical-align:top}
+th{background:#12161b;color:#9da7b3;text-transform:uppercase;font-size:11px}
+td.act-cell{white-space:nowrap}
+.tag{display:inline-block;padding:2px 6px;border:1px solid #3b434d;background:#21262d;font-size:11px;white-space:nowrap}
+.tag-Operational{border-color:#2ea043;color:#7ee787}
+.tag-Needs{border-color:#da3633;color:#ffa198}
+.tag-In{border-color:#d29922;color:#f2cc60}
+.tag-Retired{border-color:#484f58;color:#8b949e}
+</style>
 </head>
 <body>
-<div class="container">
-    <div class="topbar">
-        <div>
-            <h1 style="margin:0;">Equipment Records</h1>
-            <small>List of hardware and their current status</small>
-        </div>
-        <a href="create.php" class="btn">+ Add New</a>
-    </div>
-
-    <form method="GET" class="filters">
-        <input type="text" name="q" placeholder="Search tag, name, specs, location..." value="<?= e($search) ?>">
-        <select name="status">
-            <option value="">All</option>
-            <?php foreach ($allowedStatuses as $st): ?>
-                <option value="<?= e($st) ?>" <?= $statusFilter === $st ? 'selected' : '' ?>><?= e($st) ?></option>
-            <?php endforeach; ?>
-        </select>
-        <button type="submit" class="btn">Search</button>
-        <a href="index.php" class="btn" style="background:#6c757d;">Reset</a>
-    </form>
-
-    <table>
-        <thead>
-            <tr>
-                <th>Asset Tag</th>
-                <th>Equipment</th>
-                <th>Category</th>
-                <th>Specs / Model</th>
-                <th>Status</th>
-                <th>Location</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-        <?php if (count($items) === 0): ?>
-            <tr><td colspan="7" style="text-align:center; padding:20px;">No records found.</td></tr>
-        <?php else: ?>
-            <?php foreach ($items as $row): ?>
-                <tr>
-                    <td><strong><?= e($row['asset_tag']) ?></strong></td>
-                    <td><?= e($row['equipment_name']) ?></td>
-                    <td><?= e($row['category']) ?></td>
-                    <td><?= e($row['specs_or_model']) ?></td>
-                    <td><span class="badge <?= e($row['status']) ?>"><?= e($row['status']) ?></span></td>
-                    <td><?= e($row['location']) ?></td>
-                    <td class="actions">
-                        <a href="view.php?id=<?= (int)$row['id'] ?>" class="btn btn-view">View</a>
-                        <a href="edit.php?id=<?= (int)$row['id'] ?>" class="btn btn-edit">Edit</a>
-                        <a href="delete.php?id=<?= (int)$row['id'] ?>" class="btn btn-del" onclick="return confirm('Delete this equipment record?');">Delete</a>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-        <?php endif; ?>
-        </tbody>
-    </table>
+<div class="wrap">
+<div class="top">
+<div>
+<h1>[EQUIPMENT / HARDWARE LOG]</h1>
+<div class="sub">bench gear, test rigs &amp; current status</div>
+</div>
+<a class="btn btn-add" href="create.php">+ add gear</a>
+</div>
+<form method="GET" class="flt">
+<input type="text" name="q" placeholder="find tag, gear, specs, bench..." value="<?=e($search)?>">
+<select name="status">
+<option value="">all status</option>
+<?php foreach($allowedStatuses as $st):?><option value="<?=e($st)?>"<?=$statusFilter===$st?' selected':''?>><?=e($st)?></option><?php endforeach;?>
+</select>
+<button class="btn" type="submit">run filter</button>
+<a class="btn" href="index.php">clear</a>
+</form>
+<table>
+<thead><tr><th>tag</th><th>equipment</th><th>category</th><th>specs / model</th><th>status</th><th>location</th><th>act</th></tr></thead>
+<tbody>
+<?php if(!$items):?>
+<tr><td colspan="7" style="text-align:center;padding:18px;color:#8b949e">nothin here yet</td></tr>
+<?php else:foreach($items as $r):$sc=explode(' ',$r['status'])[0];?>
+<tr>
+<td><b><?=e($r['asset_tag'])?></b></td>
+<td><?=e($r['equipment_name'])?></td>
+<td><?=e($r['category'])?></td>
+<td><?=e($r['specs_or_model'])?></td>
+<td><span class="tag tag-<?=e($sc)?>"><?=e($r['status'])?></span></td>
+<td><?=e($r['location'])?></td>
+<td class="act-cell">
+<a class="btn btn-sm" href="view.php?id=<?=(int)$r['id']?>">view</a>
+<a class="btn btn-sm" href="edit.php?id=<?=(int)$r['id']?>">edit</a>
+<a class="btn btn-del" href="delete.php?id=<?=(int)$r['id']?>" onclick="return confirm('yeet this gear?')">del</a>
+</td>
+</tr>
+<?php endforeach;endif;?>
+</tbody>
+</table>
 </div>
 </body>
 </html>
